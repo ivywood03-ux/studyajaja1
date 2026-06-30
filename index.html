@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>아자아자모임 주간스터디 가능요일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --card: #131316;
+    --card-2: #1b1b20;
+    --border: #2c2c33;
+    --border-strong: #44444e;
+    --text: #f5f4f0;
+    --text-secondary: #b8b6ad;
+    --text-muted: #7d7b75;
+    --accent: #ffd34d;
+    --accent-bg: rgba(255, 211, 77, 0.14);
+    --accent-text: #ffd34d;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 28px 16px 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .stars span {
+    position: absolute;
+    font-size: 18px;
+    filter: drop-shadow(0 0 4px rgba(255,255,255,0.15));
+    opacity: 0.85;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+  .title-row { text-align: center; }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    background: linear-gradient(90deg, #ff8fc7, #ffd34d, #6ec9ff, #b9a3ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 24px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.02), 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .week-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .week-label { font-weight: 600; font-size: 15px; color: var(--text); }
+  select {
+    height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--card-2);
+    padding: 0 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .day {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--card-2);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none;
+  }
+  .day:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .day.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(255, 211, 77, 0.25);
+  }
+  .day .dname { font-size: 13px; color: var(--text-secondary); }
+  .day .ddate { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .day .mark { font-size: 18px; margin-top: 8px; color: var(--text-muted); }
+  .day.active .mark { color: var(--accent-text); }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .who { color: var(--text-secondary); }
+  .summary-title {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .share-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .share-box input {
+    flex: 1;
+    height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: var(--card-2);
+  }
+  button {
+    height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(135deg, #2a2a32, #1b1b20);
+    color: var(--text);
+    padding: 0 16px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.97); }
+  .status { font-size: 12px; color: var(--text-muted); margin-top: 10px; min-height: 16px; }
+
+  .memo-wrap {
+    position: relative;
+    max-width: 280px;
+    margin: 48px auto 24px;
+    padding: 30px 10px 50px;
+  }
+  .memo-paper {
+    background: #f3f2ee;
+    background-image:
+      linear-gradient(135deg, rgba(0,0,0,0.04) 0%, transparent 40%),
+      linear-gradient(-135deg, rgba(0,0,0,0.03) 0%, transparent 35%);
+    clip-path: polygon(
+      3% 6%, 18% 2%, 34% 5%, 50% 1%, 68% 4%, 84% 0%, 97% 5%,
+      99% 18%, 96% 33%, 100% 48%, 97% 64%, 99% 80%, 95% 93%, 90% 99%,
+      78% 94%, 65% 100%, 52% 95%, 38% 99%, 24% 96%, 9% 99%,
+      4% 88%, 7% 74%, 2% 60%, 5% 45%, 1% 30%, 4% 16%
+    );
+    padding: 44px 22px 34px;
+    position: relative;
+    transform: rotate(-2deg);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+  }
+  .memo-tape {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-4deg);
+    width: 130px;
+    height: 34px;
+    background:
+      radial-gradient(circle, #ffd9ec 0 2px, transparent 2.5px) 6px 8px / 18px 18px,
+      #ff9bcf;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    opacity: 0.95;
+    z-index: 3;
+  }
+  .memo-text {
+    font-family: 'Gaegu', cursive;
+    font-size: 30px;
+    font-weight: 700;
+    color: #3a3a3a;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .memo-star {
+    position: absolute;
+    pointer-events: none;
+  }
+  .memo-star.blue { top: 4px; left: -8px; width: 30px; }
+  .memo-star.burst { bottom: 18px; right: -28px; width: 70px; z-index: 2; }
+</style>
+</head>
+<body>
+<div class="stars" id="star-bg"></div>
+<div class="wrap">
+  <div class="title-row">
+    <h1>아자아자모임 주간스터디 가능요일</h1>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="week-title">✨이번주의 공부 스케쥴 ✨</div>
+        <div class="week-label" id="week-label">이번 주</div>
+      </div>
+      <select id="user-select"></select>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card">
+    <p class="summary-title">요일별 가능 인원</p>
+    <div id="summary"></div>
+  </div>
+
+  <div class="memo-wrap">
+    <svg class="memo-star blue" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 4 L35 22 L52 16 L38 28 L50 42 L32 35 L28 54 L24 35 L8 42 L20 28 L6 16 L23 22 Z" fill="#7fd0f5"/>
+    </svg>
+    <svg class="memo-star burst" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M70 0 L82 40 L122 22 L92 52 L140 60 L92 70 L120 104 L80 86 L70 130 L60 86 L20 104 L48 70 L0 60 L48 52 L18 22 L58 40 Z" fill="#ffb648" stroke="#ff6f3c" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+    <div class="memo-tape"></div>
+    <div class="memo-paper">
+      <div class="memo-text">아자아자<br>화이팅!!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAR_COLORS = ['#ff8fc7','#ffd34d','#6ec9ff','#b9a3ff','#7adfc0','#ff9a6c'];
+
+function spawnStars() {
+  const container = document.getElementById('star-bg');
+  const glyphs = ['★','✦','✧','✩'];
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('span');
+    s.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    s.style.left = `${Math.random()*100}%`;
+    s.style.top = `${Math.random()*100}%`;
+    s.style.fontSize = `${10 + Math.random()*16}px`;
+    s.style.color = STAR_COLORS[Math.floor(Math.random()*STAR_COLORS.length)];
+    s.style.opacity = (0.4 + Math.random()*0.5).toFixed(2);
+    s.style.transform = `rotate(${Math.floor(Math.random()*40-20)}deg)`;
+    container.appendChild(s);
+  }
+}
+spawnStars();
+
+const NAMES = ["가은", "민지", "태희", "은진"];
+const DAY_NAMES = ["월","화","수","목","금","토","일"];
+const KV_BUCKET = "ajaaja-study-poll-4f8e2b1c";
+
+function getWeekInfo(d = new Date()) {
+  const date = new Date(d);
+  const day = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - day);
+  date.setHours(0,0,0,0);
+  const monday = new Date(date);
+  const year = monday.getFullYear();
+  const firstThursday = new Date(year,0,1);
+  while (firstThursday.getDay() !== 4) firstThursday.setDate(firstThursday.getDate()+1);
+  const thisThursday = new Date(monday);
+  thisThursday.setDate(monday.getDate()+3);
+  const weekNum = 1 + Math.round((thisThursday - firstThursday) / (7*24*3600*1000));
+  const dates = [];
+  for (let i=0;i<7;i++){
+    const dt = new Date(monday);
+    dt.setDate(monday.getDate()+i);
+    dates.push(dt);
+  }
+  return { key: `${year}-W${String(weekNum).padStart(2,'0')}`, dates };
+}
+
+const { key: weekKey, dates } = getWeekInfo();
+
+document.getElementById('week-label').textContent =
+  `${dates[0].getMonth()+1}/${dates[0].getDate()} ~ ${dates[6].getMonth()+1}/${dates[6].getDate()}`;
+
+const userSelect = document.getElementById('user-select');
+NAMES.forEach(n => {
+  const opt = document.createElement('option');
+  opt.value = n; opt.textContent = n;
+  userSelect.appendChild(opt);
+});
+const savedUser = localStorage.getItem('study-poll-user');
+if (savedUser && NAMES.includes(savedUser)) userSelect.value = savedUser;
+userSelect.addEventListener('change', () => {
+  localStorage.setItem('study-poll-user', userSelect.value);
+  render();
+});
+
+const grid = document.getElementById('grid');
+const statusEl = document.getElementById('status');
+const summaryEl = document.getElementById('summary');
+const dayCells = {};
+
+DAY_NAMES.forEach((d, i) => {
+  const cell = document.createElement('div');
+  cell.className = 'day';
+  cell.innerHTML = `<div class="dname">${d}</div><div class="ddate">${dates[i].getMonth()+1}/${dates[i].getDate()}</div><div class="mark">☆</div>`;
+  cell.addEventListener('click', () => toggleDay(d));
+  grid.appendChild(cell);
+  dayCells[d] = cell;
+});
+
+let week = emptyWeek();
+const KV_URL = `https://kvdb.io/${KV_BUCKET}/poll-${weekKey}`;
+
+function emptyWeek() {
+  const w = {};
+  NAMES.forEach(n => { w[n] = {}; DAY_NAMES.forEach(d => w[n][d] = false); });
+  return w;
+}
+
+function render() {
+  const me = userSelect.value;
+  DAY_NAMES.forEach(d => {
+    const cell = dayCells[d];
+    const checked = week[me][d];
+    cell.classList.toggle('active', checked);
+    cell.querySelector('.mark').textContent = checked ? '★' : '☆';
+  });
+  summaryEl.innerHTML = '';
+  DAY_NAMES.forEach((d, i) => {
+    const present = NAMES.filter(n => week[n][d]);
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.innerHTML = `<span>${d}요일 (${dates[i].getMonth()+1}/${dates[i].getDate()})</span><span class="who">${present.length}/4 · ${present.join(', ') || '없음'}</span>`;
+    summaryEl.appendChild(row);
+  });
+}
+
+async function loadData() {
+  try {
+    const res = await fetch(KV_URL);
+    if (res.ok) {
+      const remote = await res.json();
+      NAMES.forEach(n => { if (remote[n]) week[n] = { ...week[n], ...remote[n] }; });
+    }
+    statusEl.textContent = '';
+  } catch (e) {
+    statusEl.textContent = '동기화 실패. 인터넷 연결을 확인해주세요.';
+  }
+  render();
+}
+
+async function saveData() {
+  try {
+    await fetch(KV_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(week)
+    });
+    statusEl.textContent = '저장됨';
+    setTimeout(() => { statusEl.textContent = ''; }, 1000);
+  } catch (e) {
+    statusEl.textContent = '저장 실패. 다시 시도해주세요.';
+  }
+}
+
+async function toggleDay(d) {
+  const me = userSelect.value;
+  week[me][d] = !week[me][d];
+  render();
+  await saveData();
+}
+
+async function init() {
+  await loadData();
+  setInterval(loadData, 3000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') loadData();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
